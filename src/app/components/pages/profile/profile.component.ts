@@ -2600,7 +2600,7 @@ export class ProfileComponent implements OnInit {
     // console.log(this.subasta)
 
     this.subastaEdicion.idSubasta = this.subastaEdicion.id;
-    this.subastaEdicion.idVendedor = this.infoUsuario.id;
+    //this.subastaEdicion.idVendedor = this.infoUsuario.id;
     console.log(this.subastaEdicion)
     this.loading = true;
     this.subastasService.updateSubastaRechazada(this.subastaEdicion).subscribe({

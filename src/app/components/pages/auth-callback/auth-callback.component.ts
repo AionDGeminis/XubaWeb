@@ -33,7 +33,7 @@ export class AuthCallbackComponent implements OnInit {
   tituloErrorGeneral = '';
   recoleccionRequestModel: any = {};
   subasta: any;
-
+  idSubastaSaved: any;
 
   // showRedirecting: boolean = false;
   constructor(
@@ -184,10 +184,12 @@ export class AuthCallbackComponent implements OnInit {
         subasta.IdTransaccionOpenPay = id_transaction;
         subasta.EstatusTransaccion = status;
         this.subastaService.crearSubasta(subasta).subscribe({
-          next: (response) => {
+          next: (response: any) => {
+            console.log(response);
             this.ss.showNotification('success', 'Subasta creada exitosamente', 2000)
             this.showComprobanteCargo();
             localStorage.setItem('isXubastaCreated', 'CREATED');
+            localStorage.setItem('idSubastaCreated', response.idSubasta);
           },
           error: (err) => {
             this.ss.showNotification('error', 'Hubo un problema al crear la subasta.', 3500);
@@ -418,19 +420,40 @@ export class AuthCallbackComponent implements OnInit {
   }
 
   downloadComprobante() {
-    let orden_xuba = this.modeloComprobante.ordenXuba;
-    orden_xuba = orden_xuba.replace('#', '');
-    const timestamp = Date.now();
-    const _filename = `xuba_payment-${orden_xuba}-${timestamp}.pdf`;
-    const element: any = document.getElementById('printContainer');
-    const opt: any = {
-      margin: 2,
-      filename: _filename,
-      image: { type: 'jpeg', quality: 0.5 },
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
-    html2pdf().set(opt).from(element).save();
+    let idSubasta = localStorage.getItem('idSubastaCreated') ?? 0;
+    if (idSubasta !== 0) {
+      this.subastaService.descargarComprobantePremium(+idSubasta!).subscribe({
+        next: (response: any) => {
+          console.log(response)
+          //    const url = window.URL.createObjectURL(response);
+          // const link = document.createElement('a');
+
+          // link.href = url;
+          // link.download = Recibo_Premium_${idSubasta}.pdf;
+          // link.click();
+
+          // window.URL.revokeObjectURL(url);
+        },
+        error: (err) => {
+          console.log(err)
+        }
+      })
+    } else {
+      this.ss.showNotification('warning', 'No se pudo obtener el comprobante, intentalo mas tarde');
+    }
+    // let orden_xuba = this.modeloComprobante.ordenXuba;
+    // orden_xuba = orden_xuba.replace('#', '');
+    // const timestamp = Date.now();
+    // const _filename = `xuba_payment-${orden_xuba}-${timestamp}.pdf`;
+    // const element: any = document.getElementById('printContainer');
+    // const opt: any = {
+    //   margin: 2,
+    //   filename: _filename,
+    //   image: { type: 'jpeg', quality: 0.5 },
+    //   html2canvas: { scale: 2 },
+    //   jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    // };
+    // html2pdf().set(opt).from(element).save();
   }
 
 

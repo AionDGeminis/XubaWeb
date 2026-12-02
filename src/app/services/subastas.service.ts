@@ -285,7 +285,11 @@ export class SubastasService {
   }
 
   updateSubastaRechazada(data: any) {
-    return this.http.post(`${env.base_url}/Subastas/EditarSubastaRechazada`, data, { headers: test_headers }).pipe(map(res => res));
+    return this.http.post(`${env.base_url}/Subastas/EditarSubastaRechazada`, data, { headers: headers }).pipe(map(res => res));
+  }
+
+  descargarComprobantePremium(idSubasta: number) {
+    return this.http.get<any>(`${env.base_url}/PagoPremium/DescargarRecibo`, { headers: headers, params: { idSubasta } }).pipe(map(res => res));
   }
 
   ConsultarSubastaOfertarId(idSubasta: number) {
