@@ -422,17 +422,19 @@ export class AuthCallbackComponent implements OnInit {
   downloadComprobante() {
     let idSubasta = localStorage.getItem('idSubastaCreated') ?? 0;
     if (idSubasta !== 0) {
+      // this.loading = true;
       this.subastaService.descargarComprobantePremium(+idSubasta!).subscribe({
         next: (response: any) => {
           console.log(response)
-          //    const url = window.URL.createObjectURL(response);
-          // const link = document.createElement('a');
 
-          // link.href = url;
-          // link.download = Recibo_Premium_${idSubasta}.pdf;
-          // link.click();
+          const url = window.URL.createObjectURL(response);
+          const link = document.createElement('a');
 
-          // window.URL.revokeObjectURL(url);
+          link.href = url;
+          link.download = `Recibo_Premium_${idSubasta}.pdf`;
+          link.click();
+
+          window.URL.revokeObjectURL(url);
         },
         error: (err) => {
           console.log(err)

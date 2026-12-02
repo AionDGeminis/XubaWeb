@@ -289,7 +289,7 @@ export class SubastasService {
   }
 
   descargarComprobantePremium(idSubasta: number) {
-    return this.http.get<any>(`${env.base_url}/PagoPremium/DescargarRecibo`, { headers: headers, params: { idSubasta } }).pipe(map(res => res));
+    return this.http.get(`${env.base_url}/PagoPremium/DescargarRecibo/${idSubasta}`, { headers: headers, responseType: 'blob' }).pipe(map(res => res));
   }
 
   ConsultarSubastaOfertarId(idSubasta: number) {
