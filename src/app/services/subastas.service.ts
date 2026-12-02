@@ -289,7 +289,23 @@ export class SubastasService {
   }
 
   descargarComprobantePremium(idSubasta: number) {
-    return this.http.get<any>(`${env.base_url}/PagoPremium/DescargarRecibo`, { headers: headers, params: { idSubasta } }).pipe(map(res => res));
+    return this.http.get(`${env.base_url}/PagoPremium/DescargarRecibo/${idSubasta}`, { headers: headers, responseType: 'blob' }).pipe(map(res => res));
+  }
+
+  descargarFacturaSubasta(idSubasta: number, tipo: 'pdf' | 'xml' | 'zip') {
+    let ruta = ''
+    switch (tipo) {
+      case 'pdf':
+        ruta = `${env.base_url}/Facturacion/DescargarPdf/${idSubasta}`;
+        break;
+      case 'xml':
+        ruta = `${env.base_url}/Facturacion/DescargarXml/${idSubasta}`;
+        break;
+      case 'zip':
+        ruta = `${env.base_url}/Facturacion/DescargarZip/${idSubasta}`;
+        break;
+    }
+    return this.http.get(ruta, { headers: headers, responseType: 'blob' }).pipe(map(res => res));
   }
 
   ConsultarSubastaOfertarId(idSubasta: number) {

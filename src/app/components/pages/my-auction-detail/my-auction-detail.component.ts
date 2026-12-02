@@ -1267,6 +1267,56 @@ export class MyAuctionDetailComponent {
   }
 
 
+  descargarComprobante() {
+    console.log(this.subasta)
+    this.loading = true;
+    this.subastasService.descargarComprobantePremium(+this.subasta.id!).subscribe({
+      next: (response: any) => {
+        this.loading = false;
+        console.log(response)
+        //https://api.xuba.mx:8443/api/PagoPremium/DescargarRecibo/17472
+        const url = window.URL.createObjectURL(response);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = `Recibo_Premium_${this.subasta.id}.pdf`;
+        link.click();
+
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        this.loading = false;
+        this.ss.showNotification('error', 'Error al descargar el comprobante');
+        console.log(err)
+      }
+    })
+  }
+
+  descargarFactura(tipo: 'pdf' | 'zip' | 'xml') {
+    console.log(this.subasta)
+
+    this.loading = true;
+    this.subastasService.descargarFacturaSubasta(+this.subasta.id!, tipo).subscribe({
+      next: (response: any) => {
+        this.loading = false;
+        console.log(response)
+        const url = window.URL.createObjectURL(response);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = `Factura_Premium${Date.now()}_${this.subasta.id}.${tipo}`;
+        link.click();
+
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        this.loading = false;
+        this.ss.showNotification('error', 'Error al descargar el comprobante');
+        console.log(err)
+      }
+    })
+  }
+
 
   regresar(): void {
     this.router.navigate(['/profile']);
