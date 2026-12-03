@@ -1271,17 +1271,37 @@ export class MyAuctionDetailComponent {
     console.log(this.subasta)
     this.loading = true;
     this.subastasService.descargarComprobantePremium(+this.subasta.id!).subscribe({
-      next: (response: any) => {
+      next: (blob: any) => {
         this.loading = false;
-        console.log(response)
-        //https://api.xuba.mx:8443/api/PagoPremium/DescargarRecibo/17472
-        const url = window.URL.createObjectURL(response);
+        // console.log(response)
+        // const url = window.URL.createObjectURL(response);
+        // const link = document.createElement('a');
+
+        // link.href = url;
+        // link.download = `Recibo_Premium_${this.subasta.id}.pdf`;
+        // link.click();
+
+        // window.URL.revokeObjectURL(url);
+        const fileName = `Recibo_Premium_${this.subasta.id}.pdf`;
+        const w = window as any;
+
+        // Dentro de la app móvil (flutter_inappwebview)
+        if (w.flutter_inappwebview?.callHandler) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64 = (reader.result as string).split(',')[1];
+            w.flutter_inappwebview.callHandler('descargarArchivo', fileName, base64);
+          };
+          reader.readAsDataURL(blob);
+          return;
+        }
+
+        // En navegador web: igual que antes
+        const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
-
         link.href = url;
-        link.download = `Recibo_Premium_${this.subasta.id}.pdf`;
+        link.download = fileName;
         link.click();
-
         window.URL.revokeObjectURL(url);
       },
       error: (err) => {
