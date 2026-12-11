@@ -471,6 +471,26 @@ export class MyAuctionDetailComponent {
 
   }
 
+  async timbrarFacturaDeSubastaPremium(idSubasta: number) {
+    let r = await this.ss.showConfirmMessage('Si no has agregado tus datos fiscales, se facturara a publico en general.\n<br />¿Deseas proceder con el timbrado de factura?');
+    if (r) {
+      this.loading = true;
+      this.subastasService.timbrarFacturaSubastaPremium(idSubasta).subscribe({
+        next: (response) => {
+          console.log(response)
+          this.loading = false;
+          this.ss.showNotification('success', 'Factura timbrada exitosamente');
+        },
+        error: (err) => {
+          console.log(err)
+          this.loading = false;
+          this.ss.showNotification('error', 'Error al timbrar factura');
+        }
+      })
+    }
+    console.log(idSubasta)
+  }
+
   saveTextMessageChat(data: any) {
     this.sendingMessage = true;
     this.subastasService.saveMessageChat(data).subscribe({
@@ -1317,17 +1337,39 @@ export class MyAuctionDetailComponent {
 
     this.loading = true;
     this.subastasService.descargarFacturaSubasta(+this.subasta.id!, tipo).subscribe({
-      next: (response: any) => {
+      next: (blob: any) => {
         this.loading = false;
-        console.log(response)
-        const url = window.URL.createObjectURL(response);
+        console.log(blob)
+        const fileName = `Factura_Premium${Date.now()}_${this.subasta.id}.${tipo}`;
+        const w = window as any;
+
+        // Dentro de la app móvil (flutter_inappwebview)
+        if (w.flutter_inappwebview?.callHandler) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64 = (reader.result as string).split(',')[1];
+            w.flutter_inappwebview.callHandler('descargarArchivo', fileName, base64);
+          };
+          reader.readAsDataURL(blob);
+          return;
+        }
+
+        // En navegador web: igual que antes
+        const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
-
         link.href = url;
-        link.download = `Factura_Premium${Date.now()}_${this.subasta.id}.${tipo}`;
+        link.download = fileName;
         link.click();
-
         window.URL.revokeObjectURL(url);
+
+        // const url = window.URL.createObjectURL(response);
+        // const link = document.createElement('a');
+
+        // link.href = url;
+        // link.download = `Factura_Premium${Date.now()}_${this.subasta.id}.${tipo}`;
+        // link.click();
+
+        // window.URL.revokeObjectURL(url);
       },
       error: (err) => {
         this.loading = false;

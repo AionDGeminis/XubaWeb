@@ -308,6 +308,10 @@ export class SubastasService {
     return this.http.get(ruta, { headers: headers, responseType: 'blob' }).pipe(map(res => res));
   }
 
+  timbrarFacturaSubastaPremium(idSubasta: any) {
+    return this.http.post(`${env.base_url}/Facturacion/TimbrarFacturaPremium`, { idSubasta }, { headers: headers }).pipe(map(res => res));
+  }
+
   ConsultarSubastaOfertarId(idSubasta: number) {
     return this.http.get<any>(`${env.base_url}/subastas/ConsultarSubastaOfertarId`, { headers: headers, params: { idSubasta } });
   }
