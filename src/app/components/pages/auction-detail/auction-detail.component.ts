@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, Renderer2, Signal, computed, Inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, Renderer2, Signal, computed, Inject, effect, untracked } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SignalRService } from '../../../services/signalr.service';
@@ -202,6 +202,21 @@ export class AuctionDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     // this.usuario = this.authService.currentUser;
     // this.isLoggedIn = this.authService.isLoggedIn
     this.omitFirstBidIncoming = true;
+    effect(() => {
+      const logueado = this.isLoggedIn(); // única dependencia que rastrea el effect
+
+      // untracked evita que el effect se vuelva a disparar por otras señales internas
+      untracked(() => {
+        if (logueado) {
+          console.log('logueado effect')
+          this.conectarSignalR();
+        } else {
+          console.log('no logueado effect')
+          this.desconectarSignalR();
+        }
+      });
+    });
+
     this.checkUserLoggedData();
     // this.vistas.idUsuario = this.usuario()?.id ?? 0;
     // this.vistas.idSubasta = id;
@@ -469,10 +484,13 @@ export class AuctionDetailComponent implements OnInit, AfterViewInit, OnDestroy 
 
   checkUserLoggedData() {
     if (this.isLoggedIn()) {
+      console.log('USUARIO LOGUEADO')
       // this.getSubastasSeguidas();
       this.getDireccionesEntrega(this.usuario()!.id, 'entrega');
       this.getVendedoresSeguidos();
 
+    } else {
+      console.log('USUARIO NO LOGUEADO')
     }
   }
 
@@ -498,7 +516,7 @@ export class AuctionDetailComponent implements OnInit, AfterViewInit, OnDestroy 
           // }
           this.moveToSubastaTerminada(IdSubasta, this.detallesubasta.esMiSubasta)
         } else {
-          this.conectarSignalR();
+          // this.conectarSignalR();
           this.checkCurrentAuctionTime();
           this.verificarSiSiguiendo();
           this.checkAuctionBidsAndNextBid();
@@ -963,6 +981,14 @@ export class AuctionDetailComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   ngOnDestroy(): void {
+    this.desconectarSignalR();
+    // if (this.idSubastaConectada) {
+    //   this.signalRService.leaveSubasta(this.idSubastaConectada);
+    // }
+    // this.temporizadorSub$?.unsubscribe();
+  }
+
+  desconectarSignalR() {
     if (this.idSubastaConectada) {
       this.signalRService.leaveSubasta(this.idSubastaConectada);
     }

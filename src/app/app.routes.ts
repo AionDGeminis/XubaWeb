@@ -19,7 +19,7 @@ import { authGuard } from './services/auth.guard';
 
 export const routes: Routes = [
     { path: 'home', component: HomeComponent },
-    { path: 'subasta-detalle/:id/:origen', component: AuctionDetailComponent, canActivate: [authGuard] },
+    { path: 'subasta-detalle/:id/:origen', component: AuctionDetailComponent },
     { path: 'my-subasta-detalle/:id', component: MyAuctionDetailComponent, canActivate: [authGuard] },
     { path: 'subasta-terminada/:permissionData', component: AuctionFinishedComponent },
     { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },

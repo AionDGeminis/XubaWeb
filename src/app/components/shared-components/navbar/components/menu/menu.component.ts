@@ -1,15 +1,16 @@
-import { Component, EventEmitter, Input, input, Output, Signal, viewChild } from '@angular/core';
+import { Component, EventEmitter, Input, input, OnInit, Output, Signal, viewChild } from '@angular/core';
 import { AuthService } from '../../../../../services/auth.service';
 import { SubastasService } from '../../../../../services/subastas.service';
 import { SharedService } from '../../../../../services/shared.service';
 import { SignalRNotificationService } from '../../../../../services/signalrnotifications.service';
 import { CommonModule } from '@angular/common';
 import { SubmenuComponent } from './submenu/submenu.component';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { NuevaSubastaModalComponent } from '../../../modals/nueva-subasta-modal/nueva-subasta-modal.component';
 import { LocalSignalsService } from '../../../../../services/localsignals.service';
 import { Usuario } from '../../../../../models/usuario-model';
 import { UserService } from '../../../../../services/user.service';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-menu',
@@ -17,7 +18,7 @@ import { UserService } from '../../../../../services/user.service';
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.css'
 })
-export class MenuComponent {
+export class MenuComponent implements OnInit {
   @Output() close = new EventEmitter<void>();
   @Output() showModalCrearSubasta = new EventEmitter<void>();
   @Input() showBack: boolean = false;
@@ -39,6 +40,7 @@ export class MenuComponent {
   submenu = viewChild(SubmenuComponent);
   fromResponsive: boolean = false;
   // opened = '';
+  currentRoute: string = '';
 
   constructor(
     // private busquedaService: BusquedaService,
@@ -56,6 +58,18 @@ export class MenuComponent {
     this.isLoggedIn = this.userService.isLoggedIn;
     // this.isLoggedIn = this.authService.isLoggedIn;
     this.usuario = this.userService.currentUser;
+  }
+
+  ngOnInit(): void {
+    // this.router.events
+    //   .pipe(filter(event => event instanceof NavigationEnd))
+    //   .subscribe((event: any) => {
+    //     // .subscribe((event: NavigationEnd) => {
+    //     // Guarda la URL actual
+    //     this.currentRoute = event.urlAfterRedirects;
+    //     console.log(this.currentRoute )
+    //     // Aquí puedes hacer lógica para mostrar/ocultar elementos
+    //   });
   }
 
 
@@ -174,13 +188,17 @@ export class MenuComponent {
 
   logout() {
     this.closeAll();
+    console.log(this.router.url)
     this.authService.logout().subscribe({
       next: (res) => {
         if (res.success) {
 
           this.authService.limpiarSesionLocal();
           this.userService.clear();
-          this.router.navigate(['/']);
+          if (!this.router.url || !this.router.url.includes('subasta-detalle')) {
+            this.router.navigate(['/']);
+          }
+          // this.router.navigate(['/']);
           try {
             this.signalRNotiService.closeConnection();
           } catch (error) {
