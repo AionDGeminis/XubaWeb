@@ -175,6 +175,7 @@ export class WinnerViewComponent implements OnInit {
   @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
   @ViewChild('bodyContainer') private bodyContainer!: ElementRef;
   fullScreenImages: any[] = [];
+  isFacturaTimbrada: boolean = false;
 
   constructor(
     private ss: SharedService,
@@ -364,6 +365,10 @@ export class WinnerViewComponent implements OnInit {
       next: (subasta) => {
         console.log(subasta)
         this.subasta = subasta;
+        let precioEnvio = this.ss.getLocalStorageEncodedKey('tmp_shippment_price') ?? 0;
+        if (precioEnvio != 0) {
+          this.precioEnvio = +precioEnvio;
+        }
         this.setDataParamsAfter3DS();
         // this.precioActualSubasta = this.subasta.apuesta;
         // this.precioTotal = 10;
@@ -382,6 +387,17 @@ export class WinnerViewComponent implements OnInit {
         this.loading = false;
       }
     })
+  }
+
+  async tryTimbrarFactura() {
+    let r = await this.ss.showConfirmMessage('Si no has agregado tus datos fiscales, se facturara a publico en general.\n<br />¿Deseas proceder con el timbrado de factura?');
+    if (!r) return;
+    this.loading = true;
+    setTimeout(() => {
+      this.loading = false;
+      this.isFacturaTimbrada = !this.isFacturaTimbrada;
+      this.ss.showNotification('success', 'Factura timbrada exitosamente.');
+    }, 1500);
   }
 
   abrirGuiaEnvioRetorno() {
@@ -1245,6 +1261,7 @@ export class WinnerViewComponent implements OnInit {
       }
       let r = await this.ss.showConfirmMessage('¿Desea proceder con el pago?');
       if (r) {
+
         if (_card.id) {
           this.setComprobanteModel();
           let d_id = this.ss.getDeviceSessionID();
@@ -1354,6 +1371,7 @@ export class WinnerViewComponent implements OnInit {
     let dataParamsEndAuth = JSON.stringify({ id: this.subasta!.id, tu: 'comprador', rt: _redirectTo, mtap: false, process: 'payment-winner' });
     // let dataParamsEndAuth = JSON.stringify({idSubasta: this.subasta!.id, tipoUsuario:'comprador', autoRedirect: false, redirectTo: _redirectTo, moveToAuthPage:false, process:'payment-winner'});
     let encodedAuth = this.ss.encodeToBase64(dataParamsEndAuth);
+    this.ss.setLocalStorageEncodedKey('tmp_shippment_price', JSON.stringify(this.precioEnvio));
 
     const dataCharge: any = this.generarModeloCargo(deviceSessionId, encodedAuth!);
     console.log(dataCharge)

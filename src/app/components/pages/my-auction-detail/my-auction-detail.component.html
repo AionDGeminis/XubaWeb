@@ -27,7 +27,7 @@
             <!-- {{ estatusDHLActual?.estatus || estatusActual?.estatus }} -->
           </span>
         </div>
-        {{this.currentEstatus.idEstatus}} {{informacionReclamo.idEstatus}} {{informacionReclamo.cvSubStatus}}
+        <!-- {{this.currentEstatus.idEstatus}} {{informacionReclamo.idEstatus}} {{informacionReclamo.cvSubStatus}} -->
         <!-- ====== Subasta en cualquier estatus excepto RECLAMO ===== -->
         <ng-container *ngIf="!showActionButton(1024)">
           <h2 class="estatus-banner__mensaje">{{ currentEstatus?.descripcion }}</h2>
@@ -184,8 +184,9 @@
               subasta.remaining >= 0 ? "Tiempo restante" : "Terminó"
               }}</span>
             <strong class="sp-price sp-danger"> <i class="far fa-clock"></i>{{
-              subasta.remaining >= 0 ? formatTimeString(subasta.remaining) : subasta.fechaFin | date:'dd/MM/yyyy hh:mm
-              a'
+              subasta.remaining >= 0 ?
+              formatTimeString(subasta.remaining) :
+              subasta.fechaFin | date:'dd/MM/yyyy hh:mm a'
               }}</strong>
             <!-- <strong><i class="far fa-clock"></i> 3d 08:02:35</strong> -->
           </div>
@@ -346,6 +347,7 @@
                 }}</small></div>
             <i class="fas fa-download sp-row-action" (click)="descargarGuia()"></i>
           </a>
+
           <ng-container *ngIf="subasta.premium && !subasta.facturaPremiumTimbrada">
             <a class="sp-row">
               <i class="fas fa-stamp c-blue"></i>
@@ -353,6 +355,8 @@
               <i class="fas fa-stamp sp-row-action" (click)="timbrarFacturaDeSubastaPremium(subasta.id)"></i>
             </a>
           </ng-container>
+
+
           <ng-container *ngIf="subasta.premium && subasta.facturaPremiumTimbrada">
             <a class="sp-row">
               <i class="fas fa-file-code c-blue"></i>

@@ -226,10 +226,36 @@
         <div class="xs-label">Resumen</div>
 
         <ng-container>
-          <div class="xs-row"><span>Precio final del artículo</span><b>${{ subasta.ofertaActual }} MXN</b></div>
-          <div class="xs-row"><span>Envío estimado</span><b>No disponible</b></div>
+          <div class="xs-row"><span>Precio final del artículo</span><b>${{ subasta.ofertaActual }} MXN</b>
+            <!-- <span>s</span> -->
+          </div>
+          <div class="xs-row"><span>Envío</span>
+            <b>${{ precioEnvio ? (precioEnvio + ' MXN') : 'No disponible' }}
+
+            </b>
+            <!-- <span> <button class="sp-row">
+                <i class="fas fa-stamp c-blue"></i>
+                timbrar factura
+                <i class="fas fa-stamp sp-row-action"></i>
+              </button></span> -->
+          </div>
           <div class="xs-row xs-row--total">
-            <span>Total por pagar</span><b>{{ clave === 'RGA' ? 'No aplica' : 'No disponible' }}</b>
+            <span>Factura disponible</span>
+            <span>
+              <button *ngIf="!isFacturaTimbrada" class="sp-row xs-btn xs-btn--primary" (click)="tryTimbrarFactura()">
+                <i class="fas fa-stamp c-blue"></i>
+                Timbrar factura
+              </button>
+              <button *ngIf="isFacturaTimbrada" class="sp-row xs-btn xs-btn--primary">
+                <i class="fas fa-download c-blue"></i>
+                Descargar factura
+              </button>
+            </span>
+            <!-- <span>s</span> -->
+          </div>
+          <div class="xs-row xs-row--total">
+            <span>Total pagado</span><b>{{ clave === 'RGA' ? 'No aplica' : 'No disponible' }}</b>
+            <!-- <span>s</span> -->
           </div>
         </ng-container>
 

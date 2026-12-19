@@ -11,13 +11,13 @@ export class ProfileService {
   constructor() { }
 
   private http = inject(HttpClient);
-  private urlBase = environment.banca_url + '/usuarios';
+  // private urlBase = environment.banca_url + '/usuarios';
 
-  public ConsultarDatosUsuario(idUsuario: number) {
-    return this.http.get<ConsultaDatosUsuarioDTO>(`${this.urlBase}/ConsultaDatosUsuario`,{
-      params: {
-        idUsuario
-      }
-    });
-  }
+  // public ConsultarDatosUsuario(idUsuario: number) {
+  //   return this.http.get<ConsultaDatosUsuarioDTO>(`${this.urlBase}/ConsultaDatosUsuario`,{
+  //     params: {
+  //       idUsuario
+  //     }
+  //   });
+  // }
 }

@@ -34,7 +34,7 @@ export class NuevaSubastaModalComponent implements OnInit {
   selectedCard: any = {};
   tarjetaExpiracion = '';
   textoLoading = '';
-  Premium: number = 17.5;
+  Premium: number = 0;
   listaComisiones: any[] = [];
   modeloComprobante: any = {};
   tipoEntrega: 'sucursal' | 'domicilio' = 'sucursal';
@@ -274,7 +274,7 @@ export class NuevaSubastaModalComponent implements OnInit {
           const Premium = Number(premium.porcentaje);
           const porcentajeComision = Number(comisionApp.porcentaje);
 
-          this.Premium = Number(((Premium * 1.16) + (Premium * (porcentajeComision * 1.16) / 100)).toFixed(2));
+          // this.Premium = Number(((Premium * 1.16) + (Premium * (porcentajeComision * 1.16) / 100)).toFixed(2));
 
           console.log('Costo Premium:', Premium);
           console.log('Comisión:', porcentajeComision);
