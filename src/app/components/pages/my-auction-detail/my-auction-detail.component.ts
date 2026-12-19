@@ -479,6 +479,7 @@ export class MyAuctionDetailComponent {
         next: (response) => {
           console.log(response)
           this.loading = false;
+          this.subasta!.facturaPremiumTimbrada = true;
           this.ss.showNotification('success', 'Factura timbrada exitosamente');
         },
         error: (err) => {

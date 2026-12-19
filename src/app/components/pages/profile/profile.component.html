@@ -562,20 +562,21 @@
                 <div class="col-5">Tiempo</div>
                 <div class="col-7 text-end f-arial">{{segundosATiempoString(subasta.tiempoVence!)}}</div>
               </div>
-              <div class="row mt-1 pt-1 px-3 d-flex flex-row justify-content-around align-items-center"
-                *ngIf="subasta.desStatus !== 'Por aprobar'">
-                <button class="btn-xuba btn-pill pt-1 pb-1 smaller-txt text-center"
-                  style="width: 30%; padding-left: 2px; padding-right: 2px;"
+              <div class="row mt-1 pt-1 px-3 d-flex flex-row justify-content-around align-items-center">
+                <button class="btn-xuba btn-pill pt-1 pb-1 smaller-txt text-center mb-1"
+                  style="width: 100%; padding-left: 2px; padding-right: 2px;"
                   (click)="openSubastaDetalleCreada(subasta)">
                   Detalles <i class="fas fa-file"></i>
                 </button>
-                <button class="btn-xuba btn-pill pt-1 pb-1 smaller-txt text-center"
-                  style="width: 30%; padding-left: 2px; padding-right: 2px;" (click)="openSubastaDetalle(subasta)">
+                <button *ngIf="subasta.desStatus !== 'Por aprobar'"
+                  class="btn-xuba btn-pill pt-1 pb-1 smaller-txt text-center mb-1"
+                  style="width: 100%; padding-left: 2px; padding-right: 2px;" (click)="openSubastaDetalle(subasta)">
                   Apuestas <i class="fas fa-gavel"></i>
                 </button>
                 <button *ngIf="subasta.desStatus === 'Rechazada'"
                   class="btn-xuba btn-pill pt-1 pb-1 smaller-txt text-center"
-                  style="width: 30%; padding-left: 2px; padding-right: 2px;" (click)="openModalSubastaEdicion(subasta)">
+                  style="width: 100%; padding-left: 2px; padding-right: 2px;"
+                  (click)="openModalSubastaEdicion(subasta)">
                   Editar <i class="fas fa-edit"></i>
                 </button>
               </div>

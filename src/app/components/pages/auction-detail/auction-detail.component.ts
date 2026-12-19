@@ -193,7 +193,7 @@ export class AuctionDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     this.checkTheme();
     const id = +this.route.snapshot.paramMap.get('id')!;
 
-    // this.idSubasta = id;
+    this.idSubasta = id;
     // console.log(id)
     // this.getInitialData(id);
     // this.isLoggedIn = computed(() => !!this.usuario());
@@ -1160,7 +1160,8 @@ export class AuctionDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     // this.badgeCaption.label1 = '';
     // this.badgeCaption.label2 = 'Conectando... ';
     // this.usuarioMayor = '';
-    const nuevoId = this.detallesubasta!.id.toString(); //this.idSubasta.toString();
+    const nuevoId = this.idSubasta!.toString(); //this.idSubasta.toString();
+    // const nuevoId = this.detallesubasta!.id.toString(); //this.idSubasta.toString();
 
     if (this.idSubastaConectada && this.idSubastaConectada !== nuevoId) {
       await this.signalRService.leaveSubasta(this.idSubastaConectada);
